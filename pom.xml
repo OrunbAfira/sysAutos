@@ -31,20 +31,22 @@
             <artifactId>jakarta.servlet.jsp.jstl</artifactId>
             <version>3.0.1</version>
         </dependency>
+
+        <dependency>
+            <groupId>org.mongodb</groupId>
+            <artifactId>mongodb-driver-sync</artifactId>
+            <version>5.2.0</version>
+        </dependency>
+        <dependency>
+            <groupId>org.mindrot</groupId>
+            <artifactId>jbcrypt</artifactId>
+            <version>0.4</version>
+        </dependency>
     </dependencies>
 
     <build>
         <finalName>oficina-login</finalName>
         <plugins>
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-compiler-plugin</artifactId>
-                <version>3.11.0</version>
-                <configuration>
-                    <source>${maven.compiler.source}</source>
-                    <target>${maven.compiler.target}</target>
-                </configuration>
-            </plugin>
             <plugin>
                 <groupId>org.eclipse.jetty.ee10</groupId>
                 <artifactId>jetty-ee10-maven-plugin</artifactId>
@@ -56,6 +58,10 @@
                     <webApp>
                         <contextPath>/oficina-login</contextPath>
                     </webApp>
+                    <systemProperties>
+                        <MONGODB_URI>mongodb+srv://brunoassisfaria_db_user:zZed9a84QHhDcsA3@cluster0.uwu9ybw.mongodb.net/?retryWrites=true&amp;w=majority&amp;appName=Cluster0</MONGODB_URI>
+                        <MONGODB_DB>oficina</MONGODB_DB>
+                    </systemProperties>
                 </configuration>
             </plugin>
         </plugins>

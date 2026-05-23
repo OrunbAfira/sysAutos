@@ -10,29 +10,54 @@ import java.io.IOException;
 import com.oficina.model.UsuarioStore;
 
 public class LoginServlet extends HttpServlet {
+
+    private static final int  MAX_TENTATIVAS = 5;
+    private static final long BLOQUEIO_MS    = 15 * 60 * 1000L;
+
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-        // Forward to the login view.
         request.getRequestDispatcher("/WEB-INF/views/login.jsp").forward(request, response);
     }
 
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-        String usuario = request.getParameter("usuario");
+        String email = request.getParameter("email");
         String senha = request.getParameter("senha");
 
-        if (isValid(usuario, senha)) {
-            HttpSession session = request.getSession(true);
-            session.setAttribute("usuario", usuario);
-            response.sendRedirect(request.getContextPath() + "/dashboard.jsp");
+        HttpSession session = request.getSession(true);
+        Integer tentativas   = (Integer) session.getAttribute("loginTentativas");
+        Long    bloqueadoAte = (Long)    session.getAttribute("loginBloqueadoAte");
+        if (tentativas == null) tentativas = 0;
+
+        if (bloqueadoAte != null && System.currentTimeMillis() < bloqueadoAte) {
+            long restanteMin = (bloqueadoAte - System.currentTimeMillis()) / 60000 + 1;
+            request.setAttribute("erro", "Acesso bloqueado. Tente novamente em " + restanteMin + " minuto(s).");
+            request.setAttribute("bloqueado", true);
+            request.getRequestDispatcher("/WEB-INF/views/login.jsp").forward(request, response);
             return;
         }
 
-        request.setAttribute("erro", "Usuario ou senha invalidos.");
-        request.getRequestDispatcher("/WEB-INF/views/login.jsp").forward(request, response);
-    }
-
-    private boolean isValid(String usuario, String senha) {
-        return UsuarioStore.validar(usuario, senha);
+        if (UsuarioStore.validar(email, senha)) {
+            // Session fixation: descarta sessão antiga e cria nova limpa
+            session.invalidate();
+            HttpSession nova = request.getSession(true);
+            nova.setAttribute("usuario", email);
+            nova.setAttribute("usuarioRole", "admin@oficina.com".equalsIgnoreCase(email) ? "GESTOR" : "CLIENTE");
+            response.sendRedirect(request.getContextPath() + "/dashboard");
+        } else {
+            tentativas++;
+            session.setAttribute("loginTentativas", tentativas);
+            int restantes = MAX_TENTATIVAS - tentativas;
+            if (tentativas >= MAX_TENTATIVAS) {
+                session.setAttribute("loginBloqueadoAte", System.currentTimeMillis() + BLOQUEIO_MS);
+                session.setAttribute("loginTentativas", 0);
+                request.setAttribute("erro", "Muitas tentativas incorretas. Acesso bloqueado por 15 minutos.");
+                request.setAttribute("bloqueado", true);
+            } else {
+                String aviso = restantes <= 2 ? " Voce tem " + restantes + " tentativa(s) restante(s)." : "";
+                request.setAttribute("erro", "E-mail ou senha incorretos." + aviso);
+            }
+            request.getRequestDispatcher("/WEB-INF/views/login.jsp").forward(request, response);
+        }
     }
 }

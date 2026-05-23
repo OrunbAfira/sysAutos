@@ -1,56 +1,146 @@
 package com.oficina.model;
 
+import com.mongodb.client.MongoCollection;
+import com.mongodb.client.model.Filters;
+import com.mongodb.client.model.IndexOptions;
+import com.mongodb.client.model.Indexes;
+import com.mongodb.client.model.Updates;
+import org.bson.Document;
+import org.bson.types.ObjectId;
+import org.mindrot.jbcrypt.BCrypt;
+
+import com.oficina.db.MongoProvider;
+
+import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.CopyOnWriteArrayList;
 
 public final class UsuarioStore {
-    private static final List<Usuario> USUARIOS = new CopyOnWriteArrayList<>();
-
-    static {
-        USUARIOS.add(new Usuario("admin", "123"));
-    }
-
     private UsuarioStore() {
     }
 
-    public static boolean validar(String usuario, String senha) {
-        if (isBlank(usuario) || isBlank(senha)) {
-            return false;
-        }
-
-        for (Usuario item : USUARIOS) {
-            if (usuario.equals(item.getUsuario()) && senha.equals(item.getSenha())) {
-                return true;
-            }
-        }
-
-        return false;
+    private static MongoCollection<Document> col() {
+        return MongoProvider.database().getCollection("usuarios");
     }
 
-    public static boolean existeUsuario(String usuario) {
-        if (isBlank(usuario)) {
-            return false;
-        }
+    private static MongoCollection<Document> collection() {
+        MongoCollection<Document> col = col();
+        try { col.dropIndex("usuario_1"); } catch (Exception ignored) {}
+        try { col.dropIndex("email_1"); } catch (Exception ignored) {}
+        col.deleteMany(Filters.or(Filters.eq("email", null), Filters.exists("email", false)));
+        col.createIndex(Indexes.ascending("email"), new IndexOptions().unique(true));
+        return col;
+    }
 
-        for (Usuario item : USUARIOS) {
-            if (usuario.equals(item.getUsuario())) {
+    public static boolean validar(String email, String senha) {
+        if (isBlank(email) || isBlank(senha)) return false;
+        Document doc = collection().find(Filters.eq("email", email)).first();
+        if (doc == null) return false;
+        String hash = doc.getString("senha");
+        if (hash == null) return false;
+        // suporte a senhas em plain-text legadas (migra para hash na primeira vez)
+        if (hash.startsWith("$2")) {
+            return BCrypt.checkpw(senha, hash);
+        } else {
+            if (senha.equals(hash)) {
+                // migra para hash
+                col().updateOne(Filters.eq("email", email),
+                    Updates.set("senha", BCrypt.hashpw(senha, BCrypt.gensalt(12))));
                 return true;
             }
+            return false;
         }
+    }
 
-        return false;
+    public static boolean existeEmail(String email) {
+        if (isBlank(email)) {
+            return false;
+        }
+        return collection().countDocuments(Filters.eq("email", email)) > 0;
     }
 
     public static boolean adicionar(Usuario usuario) {
-        if (usuario == null || isBlank(usuario.getUsuario()) || isBlank(usuario.getSenha())) {
+        return adicionar(usuario, null, null);
+    }
+
+    public static boolean adicionar(Usuario usuario, String dataConsentimento, String ipConsentimento) {
+        if (usuario == null || isBlank(usuario.getEmail()) || isBlank(usuario.getSenha())) {
             return false;
         }
-
-        if (existeUsuario(usuario.getUsuario())) {
+        if (existeEmail(usuario.getEmail())) {
             return false;
         }
+        String hash = BCrypt.hashpw(usuario.getSenha(), BCrypt.gensalt(12));
+        Document doc = new Document("email", usuario.getEmail())
+                .append("senha", hash)
+                .append("nome", usuario.getNome())
+                .append("cpf", usuario.getCpf())
+                .append("telefone", usuario.getTelefone())
+                .append("consentimento", new Document()
+                    .append("aceito", true)
+                    .append("data", dataConsentimento != null ? dataConsentimento : java.time.Instant.now().toString())
+                    .append("ip", ipConsentimento != null ? ipConsentimento : "")
+                    .append("versao", "1.0"));
+        collection().insertOne(doc);
+        return true;
+    }
 
-        return USUARIOS.add(usuario);
+    public static void remover(String id) {
+        if (isBlank(id)) return;
+        try {
+            ObjectId oid = new ObjectId(id);
+            Document doc = col().find(Filters.eq("_id", oid)).first();
+            if (doc != null) {
+                // Preserva o registro de consentimento antes de deletar (LGPD art. 7)
+                Document consentimento = doc.get("consentimento", Document.class);
+                if (consentimento != null) {
+                    MongoProvider.database().getCollection("consentimentos_arquivados").insertOne(
+                        new Document("usuarioId", oid.toHexString())
+                            .append("email", doc.getString("email"))
+                            .append("consentimento", consentimento)
+                            .append("deletadoEm", java.time.Instant.now().toString())
+                    );
+                }
+                col().deleteOne(Filters.eq("_id", oid));
+            }
+        } catch (Exception e) {
+            System.out.println("[UsuarioStore.remover] ERRO: " + e.getMessage());
+        }
+    }
+
+    public static void atualizar(String id, String nome, String telefone, String email) {
+        if (isBlank(id)) return;
+        List<org.bson.conversions.Bson> campos = new ArrayList<>();
+        if (!isBlank(nome))     campos.add(Updates.set("nome", nome.trim()));
+        if (!isBlank(telefone)) campos.add(Updates.set("telefone", telefone.trim()));
+        if (!isBlank(email))    campos.add(Updates.set("email", email.trim()));
+        if (campos.isEmpty()) {
+            System.out.println("[UsuarioStore.atualizar] nenhum campo preenchido, ignorando");
+            return;
+        }
+        try {
+            var result = col().updateOne(
+                Filters.eq("_id", new ObjectId(id)),
+                Updates.combine(campos)
+            );
+            System.out.println("[UsuarioStore.atualizar] id=" + id + " matched=" + result.getMatchedCount() + " modified=" + result.getModifiedCount());
+        } catch (Exception e) {
+            System.out.println("[UsuarioStore.atualizar] ERRO: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
+    public static List<Cliente> listarClientes() {
+        List<Cliente> lista = new ArrayList<>();
+        for (Document doc : collection().find(Filters.ne("email", "admin@oficina.com"))) {
+            lista.add(new Cliente(
+                doc.getObjectId("_id").toHexString(),
+                doc.getString("nome"),
+                doc.getString("cpf"),
+                doc.getString("telefone"),
+                doc.getString("email")
+            ));
+        }
+        return lista;
     }
 
     private static boolean isBlank(String value) {

@@ -16,6 +16,46 @@
         <servlet-class>com.oficina.controller.RegisterServlet</servlet-class>
     </servlet>
 
+    <servlet>
+        <servlet-name>LogoutServlet</servlet-name>
+        <servlet-class>com.oficina.controller.LogoutServlet</servlet-class>
+    </servlet>
+
+    <servlet>
+        <servlet-name>DashboardServlet</servlet-name>
+        <servlet-class>com.oficina.controller.DashboardServlet</servlet-class>
+    </servlet>
+
+    <servlet>
+        <servlet-name>ServicoServlet</servlet-name>
+        <servlet-class>com.oficina.controller.ServicoServlet</servlet-class>
+    </servlet>
+
+    <servlet>
+        <servlet-name>ClienteServlet</servlet-name>
+        <servlet-class>com.oficina.controller.ClienteServlet</servlet-class>
+    </servlet>
+
+    <servlet>
+        <servlet-name>HorarioServlet</servlet-name>
+        <servlet-class>com.oficina.controller.HorarioServlet</servlet-class>
+    </servlet>
+
+    <servlet>
+        <servlet-name>AgendamentoServlet</servlet-name>
+        <servlet-class>com.oficina.controller.AgendamentoServlet</servlet-class>
+    </servlet>
+
+    <servlet>
+        <servlet-name>VeiculoServlet</servlet-name>
+        <servlet-class>com.oficina.controller.VeiculoServlet</servlet-class>
+    </servlet>
+
+    <servlet>
+        <servlet-name>PrivacidadeServlet</servlet-name>
+        <servlet-class>com.oficina.controller.PrivacidadeServlet</servlet-class>
+    </servlet>
+
     <servlet-mapping>
         <servlet-name>LoginServlet</servlet-name>
         <url-pattern>/login</url-pattern>
@@ -24,5 +64,45 @@
     <servlet-mapping>
         <servlet-name>RegisterServlet</servlet-name>
         <url-pattern>/register</url-pattern>
+    </servlet-mapping>
+
+    <servlet-mapping>
+        <servlet-name>LogoutServlet</servlet-name>
+        <url-pattern>/logout</url-pattern>
+    </servlet-mapping>
+
+    <servlet-mapping>
+        <servlet-name>DashboardServlet</servlet-name>
+        <url-pattern>/dashboard</url-pattern>
+    </servlet-mapping>
+
+    <servlet-mapping>
+        <servlet-name>ServicoServlet</servlet-name>
+        <url-pattern>/servicos</url-pattern>
+    </servlet-mapping>
+
+    <servlet-mapping>
+        <servlet-name>ClienteServlet</servlet-name>
+        <url-pattern>/clientes</url-pattern>
+    </servlet-mapping>
+
+    <servlet-mapping>
+        <servlet-name>HorarioServlet</servlet-name>
+        <url-pattern>/horario</url-pattern>
+    </servlet-mapping>
+
+    <servlet-mapping>
+        <servlet-name>AgendamentoServlet</servlet-name>
+        <url-pattern>/agendamentos</url-pattern>
+    </servlet-mapping>
+
+    <servlet-mapping>
+        <servlet-name>VeiculoServlet</servlet-name>
+        <url-pattern>/veiculos</url-pattern>
+    </servlet-mapping>
+
+    <servlet-mapping>
+        <servlet-name>PrivacidadeServlet</servlet-name>
+        <url-pattern>/privacidade</url-pattern>
     </servlet-mapping>
 </web-app>
