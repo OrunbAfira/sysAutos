@@ -10,7 +10,6 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" referrerpolicy="no-referrer" />
     <style>
         html { scroll-behavior: smooth; }
-        .section-card { @apply rounded-2xl border border-white/8 bg-white/4 p-6 mb-6; }
     </style>
 </head>
 <body class="min-h-screen bg-slate-950 text-slate-100">
@@ -244,7 +243,7 @@
             </section>
 
 
-            <!-- 8. Contato DPO -->
+            <!-- 7. Contato DPO -->
             <section id="contato" class="mb-8 rounded-2xl border border-emerald-400/20 bg-emerald-400/5 p-6">
                 <h2 class="flex items-center gap-3 text-lg font-semibold text-white mb-4">
                     <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-400/20 text-xs font-bold text-emerald-300">7</span>
@@ -269,7 +268,7 @@
                 </p>
             </section>
 
-            <!-- 9. Alterações -->
+            <!-- 8. Alterações -->
             <section id="alteracoes" class="mb-8 rounded-2xl border border-white/8 bg-white/4 p-6">
                 <h2 class="flex items-center gap-3 text-lg font-semibold text-white mb-4">
                     <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-800 text-xs font-bold text-slate-300">8</span>

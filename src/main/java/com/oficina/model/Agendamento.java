@@ -7,7 +7,7 @@ public class Agendamento {
     private String servicoNome;
     private String data;   // YYYY-MM-DD
     private String hora;   // HH:MM
-    private String status; // CONFIRMADO | ESGOTADO
+    private String status; // CONFIRMADO | CANCELADO
     private String veiculoId;
     private String veiculoDescricao;
     private int    duracaoHoras = 1;

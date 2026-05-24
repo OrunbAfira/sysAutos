@@ -1,16 +1,42 @@
-# Oficina Mecanica - Login MVC
+# SysAuto — Sistema de Gestao de Oficina Mecanica
 
-Projeto Java Web MVC com Servlets e JSP para uma tela de login estilo Bento Box.
+Aplicacao web desenvolvida em Java com arquitetura MVC usando Servlets e JSP. Permite que clientes agendem servicos de forma interativa e que gestores administrem toda a operacao da oficina por um painel centralizado.
+
+## Tecnologias
+
+- **Backend:** Java 17, Jakarta Servlets 6.0, JSP / JSTL
+- **Banco de dados:** MongoDB Atlas com BCrypt para senhas
+- **Frontend:** Tailwind CSS, Font Awesome
+- **Servidor:** Jetty 12 via Maven plugin
+
+## Funcionalidades
+
+**Cliente**
+- Cadastro e login com validacao de senha forte
+- Agendamento de servicos com calendario de disponibilidade em tempo real
+- Reagendamento e cancelamento de agendamentos
+- Cadastro e gerenciamento de veiculos
+
+**Gestor**
+- Visao da agenda diaria e semanal
+- Catalogo de servicos (criar e remover)
+- Gestao de clientes em conformidade com a LGPD
+- Configuracao de horarios e vagas por dia da semana
 
 ## Como executar
 
-1. Compile o projeto:
-   - `mvn clean package`
-2. Faça o deploy do arquivo WAR gerado em um servidor compatível com Jakarta EE 10 (ex: Tomcat 10+).
-3. Acesse:
-   - `/login`
+**Pre-requisitos:** Java 17+ e Maven 3.8+
 
-## Credenciais de teste
+```bash
+git clone https://github.com/OrunbAfira/sysAuto.git
+cd sysAuto
+mvn jetty:run
+```
 
-- Usuario: `admin`
-- Senha: `123`
+Acesse: `http://localhost:8080/oficina-login/login`
+
+Para gerar o WAR e fazer deploy em Tomcat 10+:
+
+```bash
+mvn clean package
+```

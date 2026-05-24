@@ -14,7 +14,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.time.LocalDate;
-import java.time.DayOfWeek;
 
 public final class VagaStore {
     private VagaStore() {}
@@ -97,7 +96,7 @@ public final class VagaStore {
         }
     }
 
-    private static final String[] DIA_MAP =
+    public static final String[] DIA_MAP =
         {"domingo","segunda","terca","quarta","quinta","sexta","sabado"};
 
     /**

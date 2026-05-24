@@ -156,29 +156,4 @@ public class DashboardServlet extends HttpServlet {
             + ", " + d.getDayOfMonth() + " de " + MESES[d.getMonthValue()-1] + " de " + d.getYear();
     }
 
-    private static String agendamentosToJson(java.util.List<com.oficina.model.Agendamento> lista) {
-        StringBuilder sb = new StringBuilder("[");
-        boolean first = true;
-        for (com.oficina.model.Agendamento ag : lista) {
-            if (!first) sb.append(",");
-            sb.append("{")
-              .append("\"id\":\"").append(esc(ag.getId())).append("\",")
-              .append("\"data\":\"").append(esc(ag.getData())).append("\",")
-              .append("\"hora\":\"").append(esc(ag.getHora())).append("\",")
-              .append("\"servicoNome\":\"").append(esc(ag.getServicoNome())).append("\",")
-              .append("\"emailCliente\":\"").append(esc(ag.getEmailCliente())).append("\",")
-              .append("\"veiculoDescricao\":\"").append(esc(ag.getVeiculoDescricao())).append("\",")
-              .append("\"duracaoHoras\":").append(ag.getDuracaoHoras()).append(",")
-              .append("\"status\":\"").append(esc(ag.getStatus())).append("\"")
-              .append("}");
-            first = false;
-        }
-        sb.append("]");
-        return sb.toString();
-    }
-
-    private static String esc(String s) {
-        if (s == null) return "";
-        return s.replace("\\", "\\\\").replace("\"", "\\\"");
-    }
 }

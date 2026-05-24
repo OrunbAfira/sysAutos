@@ -82,8 +82,8 @@
 
                 <section class="rounded-3xl border border-white/10 bg-gradient-to-br from-slate-900/80 to-slate-800/60 p-6 shadow-xl sm:col-span-1 lg:col-span-5 lg:row-span-2">
                     <p class="text-xs uppercase tracking-[0.25em] text-slate-400">Status da oficina</p>
-                    <p class="mt-4 text-3xl font-semibold text-white">12 veiculos sendo reparados hoje</p>
-                    <p class="mt-3 text-sm text-slate-300">Equipe em ritmo acelerado para entregar tudo no prazo.</p>
+                    <p class="mt-4 text-3xl font-semibold text-white">Atendimento em andamento</p>
+                    <p class="mt-3 text-sm text-slate-300">Acesse o painel para ver a agenda do dia.</p>
                 </section>
 
                 <section class="rounded-3xl border border-white/10 bg-white/5 p-6 shadow-xl sm:col-span-1 lg:col-span-3 lg:row-span-2">

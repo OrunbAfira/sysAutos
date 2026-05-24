@@ -1,7 +1,6 @@
 package com.oficina.model;
 
 import com.mongodb.client.model.Filters;
-import com.mongodb.client.model.Sorts;
 import org.bson.Document;
 import com.oficina.db.MongoProvider;
 
@@ -18,8 +17,6 @@ public final class LogStore {
                     .append("expiraEm",     java.time.Instant.now()
                                 .plusSeconds(180L * 24 * 60 * 60).toString()) // 6 meses
             );
-        } catch (Exception e) {
-            System.out.println("[LogStore] ERRO ao registrar log: " + e.getMessage());
-        }
+        } catch (Exception ignored) {}
     }
 }

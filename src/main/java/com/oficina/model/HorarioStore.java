@@ -42,7 +42,7 @@ public final class HorarioStore {
                     d.getInteger("vagas", 5)
                 ));
             } else {
-                mapa.put(dia, new HorarioDia(defaultAberto, "08:00", "18:00"));
+                mapa.put(dia, new HorarioDia(defaultAberto, "08:00", "18:00", 5));
             }
         }
         return mapa;

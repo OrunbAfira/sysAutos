@@ -17,10 +17,6 @@ import com.oficina.model.VagaStore;
 
 public class AgendamentoServlet extends HttpServlet {
 
-    // Mapeamento getDay() JS -> chave do horario (0=dom ... 6=sab)
-    private static final String[] DIA_MAP =
-        {"domingo","segunda","terca","quarta","quinta","sexta","sabado"};
-
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
@@ -70,7 +66,7 @@ public class AgendamentoServlet extends HttpServlet {
             Map<String, HorarioDia> horario = HorarioStore.carregar();
             java.time.LocalDate ldN = java.time.LocalDate.parse(novaData);
             int dowN = ldN.getDayOfWeek().getValue();
-            HorarioDia diaN = horario.get(DIA_MAP[dowN == 7 ? 0 : dowN]);
+            HorarioDia diaN = horario.get(VagaStore.DIA_MAP[dowN == 7 ? 0 : dowN]);
             if (diaN == null || !diaN.isAberto()) {
                 redirecionar(request, response, "erro", "A oficina nao atende neste dia.");
                 return;
@@ -118,7 +114,7 @@ public class AgendamentoServlet extends HttpServlet {
         java.time.LocalDate ld = java.time.LocalDate.parse(data);
         int dowJava = ld.getDayOfWeek().getValue();
         int dowJS   = dowJava == 7 ? 0 : dowJava;
-        String diaKey = DIA_MAP[dowJS];
+        String diaKey = VagaStore.DIA_MAP[dowJS];
 
         Map<String, HorarioDia> horario = HorarioStore.carregar();
         HorarioDia dia = horario.get(diaKey);

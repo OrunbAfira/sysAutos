@@ -122,7 +122,7 @@
                                         <c:choose>
                                             <c:when test="${empty listaAgendamentos}">
                                                 <tr>
-                                                    <td colspan="7" class="px-5 py-10 text-center">
+                                                    <td colspan="${role == 'GESTOR' ? 7 : 6}" class="px-5 py-10 text-center">
                                                         <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-zinc-800 bg-zinc-900/60">
                                                             <i class="fa-regular fa-clock text-zinc-400"></i>
                                                         </div>
@@ -184,9 +184,9 @@
                                                         <td class="px-5 py-4">
                                                             <div class="flex items-center justify-end gap-2">
                                                                 <c:choose>
-                                                                    <c:when test="${ag.status == 'CONFIRMADO' or ag.status == 'PENDENTE'}">
+                                                                    <c:when test="${ag.status == 'CONFIRMADO'}">
                                                                         <button type="button"
-                                                                                onclick="abrirReagendar('${ag.id}','${ag.duracaoHoras}')"
+                                                                                onclick="abrirCalendario(null,'${ag.duracaoHoras}','${ag.id}')"
                                                                                 class="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-indigo-400/30 bg-indigo-500/10 text-indigo-200 transition hover:bg-indigo-500/20"
                                                                                 title="Reagendar">
                                                                             <i class="fa-regular fa-calendar-pen text-xs"></i>
@@ -204,12 +204,12 @@
                                                                 </c:choose>
                                                             </div>
                                                             <form id="form-cancel-${ag.id}" method="post"
-                                                                  action="${pageContext.request.contextPath}/agendamentos" style="display:none">
+                                                                  action="${pageContext.request.contextPath}/agendamentos" class="hidden">
                                                                 <input type="hidden" name="_method" value="CANCEL" />
                                                                 <input type="hidden" name="id"      value="${ag.id}" />
                                                             </form>
                                                             <form id="form-reag-${ag.id}" method="post"
-                                                                  action="${pageContext.request.contextPath}/agendamentos" style="display:none">
+                                                                  action="${pageContext.request.contextPath}/agendamentos" class="hidden">
                                                                 <input type="hidden" name="_method" value="REAGENDAR" />
                                                                 <input type="hidden" name="id"      value="${ag.id}" />
                                                                 <input type="hidden" name="dataHora" />
@@ -377,11 +377,7 @@
 
                                             <c:if test="${role == 'GESTOR'}">
                                                 <div class="mt-4 flex items-center justify-end gap-2">
-                                                    <a href="#" class="inline-flex items-center gap-2 rounded-full border border-zinc-800 bg-zinc-900/60 px-4 py-2 text-xs font-semibold text-zinc-200 transition hover:bg-zinc-900">
-                                                        <i class="fa-regular fa-pen-to-square text-zinc-400"></i>
-                                                        Editar
-                                                    </a>
-                                                    <form method="post" action="${pageContext.request.contextPath}/servicos" style="display:inline;">
+                                                    <form method="post" action="${pageContext.request.contextPath}/servicos" class="inline">
                                                         <input type="hidden" name="_method" value="DELETE" />
                                                         <input type="hidden" name="id" value="${srv.id}" />
                                                         <button type="submit" class="inline-flex items-center gap-2 rounded-full border border-zinc-800 bg-zinc-900/60 px-4 py-2 text-xs font-semibold text-zinc-200 transition hover:border-rose-400/30 hover:bg-rose-500/10 hover:text-rose-200">
@@ -551,7 +547,7 @@
                                                     <p class="text-xs text-zinc-400">${vei.placa} &bull; ${vei.ano} &bull; ${vei.cor}</p>
                                                 </div>
                                             </div>
-                                            <form method="post" action="${pageContext.request.contextPath}/veiculos" style="display:inline">
+                                            <form method="post" action="${pageContext.request.contextPath}/veiculos" class="inline">
                                                 <input type="hidden" name="_method" value="DELETE" />
                                                 <input type="hidden" name="id" value="${vei.id}" />
                                                 <button type="submit"
@@ -578,7 +574,7 @@
                                 <p class="mt-1 text-sm text-zinc-400">Dados sensiveis aparecem mascarados por privacidade.</p>
                             </div>
                             <div class="flex items-center gap-3">
-                                    <span class="inline-flex items-center gap-2 rounded-full border border-zinc-800 bg-zinc-950/40 px-3 py-1.5 text-xs text-zinc-300">
+                                <span class="inline-flex items-center gap-2 rounded-full border border-zinc-800 bg-zinc-950/40 px-3 py-1.5 text-xs text-zinc-300">
                                     <i class="fa-solid fa-users text-zinc-400"></i>
                                     ${empty listaClientes ? 0 : listaClientes.size()} clientes
                                 </span>
@@ -672,7 +668,7 @@
                                                                         class="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-rose-400/30 bg-rose-500/10 text-rose-200 transition hover:bg-rose-500/20" aria-label="Excluir">
                                                                         <i class="fa-regular fa-trash-can"></i>
                                                                     </button>
-                                                                    <form id="form-del-${cli.id}" method="post" action="${pageContext.request.contextPath}/clientes" style="display:none;">
+                                                                    <form id="form-del-${cli.id}" method="post" action="${pageContext.request.contextPath}/clientes" class="hidden">
                                                                         <input type="hidden" name="_method" value="DELETE" />
                                                                         <input type="hidden" name="id" value="${cli.id}" />
                                                                     </form>
@@ -762,50 +758,6 @@
     </div>
 
     <!-- MODAIS (ocultos por padrao) -->
-    <div id="modal-novo-servico" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 px-6 py-10">
-        <div class="w-full max-w-xl rounded-2xl border border-zinc-800 bg-zinc-900 p-6 shadow-2xl">
-            <div class="flex items-center justify-between">
-                <h3 class="text-lg font-semibold text-white">Novo Tipo de Servico</h3>
-                <button type="button" class="text-zinc-400 hover:text-zinc-200" aria-label="Fechar">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
-            </div>
-            <form class="mt-5 space-y-4">
-                <input type="text" placeholder="Nome do servico" class="w-full rounded-2xl border border-zinc-700 bg-zinc-800 px-4 py-3 text-sm text-zinc-100 outline-none focus:ring-2 focus:ring-indigo-400/40" />
-                <textarea rows="3" placeholder="Descricao detalhada" class="w-full resize-none rounded-2xl border border-zinc-700 bg-zinc-800 px-4 py-3 text-sm text-zinc-100 outline-none focus:ring-2 focus:ring-indigo-400/40"></textarea>
-                <input type="number" step="0.01" min="0" placeholder="Preco" class="w-full rounded-2xl border border-zinc-700 bg-zinc-800 px-4 py-3 text-sm text-zinc-100 outline-none focus:ring-2 focus:ring-indigo-400/40" />
-                <div class="flex justify-end gap-3 pt-2">
-                    <button type="button" class="rounded-full border border-zinc-700 px-4 py-2 text-sm text-zinc-300 hover:bg-zinc-800">Cancelar</button>
-                    <button type="submit" class="rounded-full bg-indigo-400 px-4 py-2 text-sm font-semibold text-zinc-950 hover:bg-indigo-300">Salvar</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <div id="modal-novo-agendamento" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 px-6 py-10">
-        <div class="w-full max-w-xl rounded-2xl border border-zinc-800 bg-zinc-900 p-6 shadow-2xl">
-            <div class="flex items-center justify-between">
-                <h3 class="text-lg font-semibold text-white">Novo Agendamento</h3>
-                <button type="button" class="text-zinc-400 hover:text-zinc-200" aria-label="Fechar">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
-            </div>
-            <form class="mt-5 space-y-4">
-                <select class="w-full rounded-2xl border border-zinc-700 bg-zinc-800 px-4 py-3 text-sm text-zinc-100 outline-none focus:ring-2 focus:ring-indigo-400/40">
-                    <option>Selecione o servico</option>
-                    <option>Troca de oleo</option>
-                    <option>Revisao completa</option>
-                    <option>Alinhamento e balanceamento</option>
-                </select>
-                <input type="datetime-local" class="w-full rounded-2xl border border-zinc-700 bg-zinc-800 px-4 py-3 text-sm text-zinc-100 outline-none focus:ring-2 focus:ring-indigo-400/40" />
-                <div class="flex justify-end gap-3 pt-2">
-                    <button type="button" class="rounded-full border border-zinc-700 px-4 py-2 text-sm text-zinc-300 hover:bg-zinc-800">Cancelar</button>
-                    <button type="submit" class="rounded-full bg-indigo-400 px-4 py-2 text-sm font-semibold text-zinc-950 hover:bg-indigo-300">Salvar</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
     <!-- Modal Confirmar Cancelamento de Agendamento -->
     <div id="modal-cancel-ag" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 px-6 py-10">
         <div class="w-full max-w-sm rounded-2xl border border-zinc-800 bg-zinc-900 p-6 shadow-2xl">
@@ -816,7 +768,7 @@
             <p class="mt-1 text-center text-sm text-zinc-400"><span id="cancel-ag-desc" class="font-medium text-zinc-200"></span></p>
             <p class="mt-2 text-center text-xs text-zinc-500">O horario sera liberado e esta acao nao pode ser desfeita.</p>
             <div class="mt-5 flex justify-center gap-3">
-                <button type="button" onclick="fecharCancelamento()" class="rounded-full border border-zinc-700 px-5 py-2 text-sm text-zinc-300 hover:bg-zinc-800">Voltar</button>
+                <button type="button" onclick="closeModal('modal-cancel-ag')" class="rounded-full border border-zinc-700 px-5 py-2 text-sm text-zinc-300 hover:bg-zinc-800">Voltar</button>
                 <button type="button" onclick="executarCancelamento()" class="rounded-full bg-rose-500 px-5 py-2 text-sm font-semibold text-white hover:bg-rose-400">Sim, cancelar</button>
             </div>
         </div>
@@ -831,7 +783,7 @@
             <h3 class="mt-4 text-center text-base font-semibold text-white">Excluir cliente?</h3>
             <p class="mt-1 text-center text-sm text-zinc-400">Tem certeza que deseja excluir <span id="del-cli-label" class="font-medium text-zinc-200"></span>? Esta acao nao pode ser desfeita.</p>
             <div class="mt-5 flex justify-center gap-3">
-                <button type="button" onclick="fecharDeletar()" class="rounded-full border border-zinc-700 px-5 py-2 text-sm text-zinc-300 hover:bg-zinc-800">Cancelar</button>
+                <button type="button" onclick="closeModal('modal-del-cliente')" class="rounded-full border border-zinc-700 px-5 py-2 text-sm text-zinc-300 hover:bg-zinc-800">Cancelar</button>
                 <button type="button" onclick="executarDeletar()" class="rounded-full bg-rose-500 px-5 py-2 text-sm font-semibold text-white hover:bg-rose-400">Sim, excluir</button>
             </div>
         </div>
@@ -844,7 +796,7 @@
                     <h3 class="text-lg font-semibold text-white">Editar Cliente</h3>
                     <p class="mt-0.5 text-xs text-zinc-400">Editando: <span id="edit-cli-label" class="text-zinc-200 font-medium"></span></p>
                 </div>
-                <button type="button" class="text-zinc-400 hover:text-zinc-200" onclick="fecharEditarCliente()" aria-label="Fechar">
+                <button type="button" class="text-zinc-400 hover:text-zinc-200" onclick="closeModal('modal-editar-cliente')" aria-label="Fechar">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
@@ -867,7 +819,7 @@
                     </div>
                 </div>
                 <div class="flex justify-end gap-3 pt-2">
-                    <button type="button" class="rounded-full border border-zinc-700 px-4 py-2 text-sm text-zinc-300 hover:bg-zinc-800" onclick="fecharEditarCliente()">Cancelar</button>
+                    <button type="button" class="rounded-full border border-zinc-700 px-4 py-2 text-sm text-zinc-300 hover:bg-zinc-800" onclick="closeModal('modal-editar-cliente')">Cancelar</button>
                     <button type="submit" class="rounded-full bg-indigo-400 px-4 py-2 text-sm font-semibold text-zinc-950 hover:bg-indigo-300">Salvar</button>
                 </div>
             </form>
@@ -912,7 +864,7 @@
                 </div>
                 <div class="flex justify-end gap-3 pt-2">
                     <button type="button" class="rounded-full border border-zinc-700 px-4 py-2 text-sm text-zinc-300 hover:bg-zinc-800"
-                            onclick="document.getElementById('modal-novo-veiculo').classList.add('hidden'); document.getElementById('modal-novo-veiculo').classList.remove('flex');">
+                            onclick="closeModal('modal-novo-veiculo')">
                         Cancelar
                     </button>
                     <button type="submit" class="rounded-full bg-amber-300 px-4 py-2 text-sm font-semibold text-zinc-950 hover:bg-amber-200">
@@ -922,286 +874,6 @@
             </form>
         </div>
     </div>
-
-    <script>
-        document.querySelectorAll('[data-modal-target]').forEach(function(btn) {
-            btn.addEventListener('click', function() {
-                var modal = document.getElementById(btn.getAttribute('data-modal-target'));
-                if (modal) { modal.classList.remove('hidden'); modal.classList.add('flex'); }
-            });
-        });
-        document.querySelectorAll('[aria-label="Fechar"]').forEach(function(btn) {
-            btn.addEventListener('click', function() {
-                var modal = btn.closest('.fixed');
-                if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); }
-            });
-        });
-
-        var horario  = ${horarioJson};
-        var slotsMap = ${vagasJson};  // {"YYYY-MM-DD_HH": vagasDisponiveis}
-        var diasMap  = ['domingo','segunda','terca','quarta','quinta','sexta','sabado'];
-        var mesesPT = ['Janeiro','Fevereiro','Marco','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
-
-        var calData = { form: null, date: new Date(), selected: null, duracao: 1, slotSelecionado: null };
-
-        function selecionarVeiculo(sel) {
-            var form = sel.closest('form');
-            form.querySelector('[name="veiculoId"]').value        = sel.value;
-            var opt = sel.options[sel.selectedIndex];
-            form.querySelector('[name="veiculoDescricao"]').value = opt.dataset.desc || '';
-        }
-
-        function toggleHorario(checkbox, dia) {
-            var on = checkbox.checked;
-            document.getElementById('abertura_'   + dia).disabled = !on;
-            document.getElementById('fechamento_' + dia).disabled = !on;
-            document.getElementById('vagas_'      + dia).disabled = !on;
-        }
-
-        function formatDate(dt) {
-            var y = dt.getFullYear();
-            var m = String(dt.getMonth()+1).padStart(2,'0');
-            var d = String(dt.getDate()).padStart(2,'0');
-            return y + '-' + m + '-' + d;
-        }
-
-        function slotKey(dateStr, hora) {
-            return dateStr + '_' + String(hora).padStart(2, '0');
-        }
-
-        // Verifica se uma hora inicial tem todos os slots consecutivos disponíveis
-        function slotDisponivel(dateStr, horaInicio, duracao) {
-            for (var h = horaInicio; h < horaInicio + duracao; h++) {
-                var key = slotKey(dateStr, h);
-                if (slotsMap.hasOwnProperty(key) && slotsMap[key] <= 0) return false;
-            }
-            return true;
-        }
-
-        function isDiaDisponivel(dt) {
-            var dow  = dt.getDay();
-            var info = horario[diasMap[dow]];
-            if (!info || !info.aberto) return false;
-            var dateStr = formatDate(dt);
-            var abH = parseInt(info.abertura.split(':')[0]);
-            var feH = parseInt(info.fechamento.split(':')[0]);
-            var dur = calData.duracao || 1;
-            // Dia disponível se existir pelo menos um horário de início válido
-            for (var h = abH; h + dur <= feH; h++) {
-                if (slotDisponivel(dateStr, h, dur)) return true;
-            }
-            return false;
-        }
-
-        function abrirCalendario(form, duracao) {
-            calData.form = form;
-            calData.reagId = null;
-            calData.selected = null;
-            calData.slotSelecionado = null;
-            calData.duracao = duracao || 1;
-            calData.date = new Date();
-            document.getElementById('cal-titulo').textContent = 'Selecionar data e horario';
-            renderCal();
-            document.getElementById('cal-slots-section').classList.add('hidden');
-            document.getElementById('cal-confirmar').disabled = true;
-            var m = document.getElementById('modal-calendario');
-            m.classList.remove('hidden');
-            m.classList.add('flex');
-        }
-
-        var _cancelId = null;
-        function confirmarCancelamento(id, servico, data, hora) {
-            _cancelId = id;
-            document.getElementById('cancel-ag-desc').textContent = servico + ' — ' + data + ' às ' + hora;
-            var m = document.getElementById('modal-cancel-ag');
-            m.classList.remove('hidden');
-            m.classList.add('flex');
-        }
-        function fecharCancelamento() {
-            document.getElementById('modal-cancel-ag').classList.add('hidden');
-            document.getElementById('modal-cancel-ag').classList.remove('flex');
-            _cancelId = null;
-        }
-        function executarCancelamento() {
-            if (!_cancelId) return;
-            document.getElementById('form-cancel-' + _cancelId).submit();
-        }
-
-        function abrirReagendar(agId, duracao) {
-            calData.form = null;
-            calData.reagId = agId;
-            calData.selected = null;
-            calData.slotSelecionado = null;
-            calData.duracao = parseInt(duracao) || 1;
-            calData.date = new Date();
-            document.getElementById('cal-titulo').textContent = 'Reagendar — escolha novo horario';
-            renderCal();
-            document.getElementById('cal-slots-section').classList.add('hidden');
-            document.getElementById('cal-confirmar').disabled = true;
-            var m = document.getElementById('modal-calendario');
-            m.classList.remove('hidden');
-            m.classList.add('flex');
-        }
-
-        var _delId = null;
-        function confirmarDeletar(id, nome) {
-            _delId = id;
-            document.getElementById('del-cli-label').textContent = nome;
-            var m = document.getElementById('modal-del-cliente');
-            m.classList.remove('hidden');
-            m.classList.add('flex');
-        }
-        function fecharDeletar() {
-            document.getElementById('modal-del-cliente').classList.add('hidden');
-            document.getElementById('modal-del-cliente').classList.remove('flex');
-            _delId = null;
-        }
-        function executarDeletar() {
-            if (!_delId) return;
-            document.getElementById('form-del-' + _delId).submit();
-        }
-
-        function abrirEditarCliente(id, nome) {
-            document.getElementById('edit-cli-id').value = id;
-            document.getElementById('edit-cli-label').textContent = nome;
-            document.getElementById('edit-cli-nome').value = '';
-            document.getElementById('edit-cli-telefone').value = '';
-            document.getElementById('edit-cli-email').value = '';
-            var m = document.getElementById('modal-editar-cliente');
-            m.classList.remove('hidden');
-            m.classList.add('flex');
-        }
-        function fecharEditarCliente() {
-            var m = document.getElementById('modal-editar-cliente');
-            m.classList.add('hidden');
-            m.classList.remove('flex');
-        }
-
-        function toggleTel(btn) {
-            var td = btn.closest('td');
-            var masked = td.querySelector('.tel-masked');
-            var real   = td.querySelector('.tel-real');
-            var icon   = btn.querySelector('i');
-            var isHidden = real.classList.contains('hidden');
-            masked.classList.toggle('hidden', isHidden);
-            real.classList.toggle('hidden', !isHidden);
-            icon.className = isHidden ? 'fa-regular fa-eye-slash text-xs' : 'fa-regular fa-eye text-xs';
-            td.querySelector('p').textContent = isHidden ? 'Visivel' : 'Mascarado';
-        }
-
-        function fecharCalendario() {
-            var m = document.getElementById('modal-calendario');
-            m.classList.add('hidden');
-            m.classList.remove('flex');
-            document.getElementById('cal-slots-section').classList.add('hidden');
-            document.getElementById('cal-confirmar').disabled = true;
-        }
-
-        function renderCal() {
-            var y = calData.date.getFullYear();
-            var m = calData.date.getMonth();
-            document.getElementById('cal-mes').textContent = mesesPT[m] + ' ' + y;
-
-            var grid = document.getElementById('cal-grid');
-            grid.innerHTML = '';
-
-            var today = new Date(); today.setHours(0,0,0,0);
-            var primeiro = new Date(y, m, 1).getDay();
-            var total    = new Date(y, m+1, 0).getDate();
-
-            for (var i = 0; i < primeiro; i++) {
-                grid.insertAdjacentHTML('beforeend','<div></div>');
-            }
-
-            for (var d = 1; d <= total; d++) {
-                var dt   = new Date(y, m, d);
-                var past = dt < today;
-                var open = !past && isDiaDisponivel(dt);
-                var sel  = calData.selected && dt.toDateString() === calData.selected.toDateString();
-
-                var base = 'rounded-xl text-sm font-medium py-1.5 transition focus:outline-none ';
-                var cls;
-                if (past) {
-                    cls = base + 'text-zinc-600 cursor-not-allowed';
-                } else if (open) {
-                    cls = base + 'bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/40 cursor-pointer' + (sel ? ' ring-2 ring-emerald-400' : '');
-                } else {
-                    cls = base + 'bg-rose-500/20 text-rose-400 cursor-not-allowed';
-                }
-
-                var btn = '<button type="button" class="' + cls + '"';
-                if (open) btn += ' onclick="selecionarDia(new Date(' + y + ',' + m + ',' + d + '))"';
-                else       btn += ' disabled';
-                btn += '>' + d + '</button>';
-                grid.insertAdjacentHTML('beforeend', btn);
-            }
-        }
-
-        function selecionarDia(dt) {
-            calData.selected = dt;
-            calData.slotSelecionado = null;
-            renderCal();
-
-            var dow  = dt.getDay();
-            var info = horario[diasMap[dow]];
-            var dateStr = formatDate(dt);
-            var abH = parseInt(info.abertura.split(':')[0]);
-            var feH = parseInt(info.fechamento.split(':')[0]);
-            var dur = calData.duracao || 1;
-
-            var container = document.getElementById('cal-slots-container');
-            container.innerHTML = '';
-
-            for (var h = abH; h + dur <= feH; h++) {
-                var disponivel = slotDisponivel(dateStr, h, dur);
-                var horaFim = h + dur;
-                var label = String(h).padStart(2,'0') + ':00 – ' + String(horaFim).padStart(2,'0') + ':00';
-                var cls = disponivel
-                    ? 'slot-btn px-3 py-1.5 rounded-xl text-xs font-semibold border cursor-pointer transition border-emerald-400/30 bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/30'
-                    : 'px-3 py-1.5 rounded-xl text-xs font-semibold border border-zinc-700 bg-zinc-800/50 text-zinc-600 cursor-not-allowed';
-                var horaStr = String(h).padStart(2,'0') + ':00';
-                var btn = '<button type="button" class="' + cls + '"';
-                if (disponivel) btn += ' data-hora="' + horaStr + '" onclick="selecionarSlot(this)"';
-                else btn += ' disabled';
-                btn += '>' + label + '</button>';
-                container.insertAdjacentHTML('beforeend', btn);
-            }
-
-            document.getElementById('cal-slots-section').classList.remove('hidden');
-            document.getElementById('cal-confirmar').disabled = true;
-        }
-
-        function selecionarSlot(btn) {
-            document.querySelectorAll('.slot-btn').forEach(function(b) {
-                b.classList.remove('ring-2', 'ring-emerald-400');
-            });
-            btn.classList.add('ring-2', 'ring-emerald-400');
-            calData.slotSelecionado = btn.dataset.hora;
-            document.getElementById('cal-confirmar').disabled = false;
-        }
-
-        function confirmarAgendamento() {
-            if (!calData.selected || !calData.slotSelecionado) return;
-
-            var pad = function(n){ return String(n).padStart(2,'0'); };
-            var d = calData.selected;
-            var iso = d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate()) + 'T' + calData.slotSelecionado;
-
-            if (calData.reagId) {
-                // Reagendamento: preenche form oculto e submete
-                var formReag = document.getElementById('form-reag-' + calData.reagId);
-                formReag.querySelector('[name="dataHora"]').value = iso;
-                fecharCalendario();
-                formReag.submit();
-            } else {
-                // Novo agendamento: preenche form do servico
-                calData.form.querySelector('[name="dataHora"]').value = iso;
-                var label = pad(d.getDate()) + '/' + pad(d.getMonth()+1) + '/' + d.getFullYear() + ' as ' + calData.slotSelecionado;
-                calData.form.querySelector('.data-display').textContent = label;
-                fecharCalendario();
-            }
-        }
-    </script>
 
     <!-- Modal Calendario -->
     <div id="modal-calendario" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 px-4 py-10">
@@ -1237,5 +909,178 @@
             </div>
         </div>
     </div>
+
+    <script>
+        function openModal(id)  { var m = document.getElementById(id); m.classList.remove('hidden'); m.classList.add('flex'); }
+        function closeModal(id) { var m = document.getElementById(id); m.classList.add('hidden'); m.classList.remove('flex'); }
+
+        document.querySelectorAll('[data-modal-target]').forEach(function(btn) {
+            btn.addEventListener('click', function() { openModal(btn.getAttribute('data-modal-target')); });
+        });
+        document.querySelectorAll('[aria-label="Fechar"]').forEach(function(btn) {
+            btn.addEventListener('click', function() { var m = btn.closest('.fixed'); if (m) closeModal(m.id); });
+        });
+
+        var horario  = ${horarioJson};
+        var slotsMap = ${vagasJson};
+        var diasMap  = ['domingo','segunda','terca','quarta','quinta','sexta','sabado'];
+        var mesesPT  = ['Janeiro','Fevereiro','Marco','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+        var calData  = { form: null, reagId: null, date: new Date(), selected: null, duracao: 1, slotSelecionado: null };
+
+        function selecionarVeiculo(sel) {
+            var form = sel.closest('form');
+            form.querySelector('[name="veiculoId"]').value        = sel.value;
+            form.querySelector('[name="veiculoDescricao"]').value = sel.options[sel.selectedIndex].dataset.desc || '';
+        }
+
+        function toggleHorario(checkbox, dia) {
+            var on = checkbox.checked;
+            ['abertura_', 'fechamento_', 'vagas_'].forEach(function(p) { document.getElementById(p + dia).disabled = !on; });
+        }
+
+        function formatDate(dt) {
+            return dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0');
+        }
+
+        function slotDisponivel(dateStr, horaInicio, duracao) {
+            for (var h = horaInicio, lim = horaInicio + duracao; h < lim; h++) {
+                var key = dateStr + '_' + String(h).padStart(2, '0');
+                if (slotsMap.hasOwnProperty(key) && slotsMap[key] <= 0) return false;
+            }
+            return true;
+        }
+
+        function isDiaDisponivel(dt) {
+            var info = horario[diasMap[dt.getDay()]];
+            if (!info || !info.aberto) return false;
+            var dateStr = formatDate(dt);
+            var abH = parseInt(info.abertura), feH = parseInt(info.fechamento), dur = calData.duracao || 1;
+            for (var h = abH; h + dur <= feH; h++) {
+                if (slotDisponivel(dateStr, h, dur)) return true;
+            }
+            return false;
+        }
+
+        function abrirCalendario(form, duracao, reagId) {
+            calData.form            = form || null;
+            calData.reagId          = reagId || null;
+            calData.selected        = null;
+            calData.slotSelecionado = null;
+            calData.duracao         = parseInt(duracao) || 1;
+            calData.date            = new Date();
+            document.getElementById('cal-titulo').textContent = reagId ? 'Reagendar — escolha novo horario' : 'Selecionar data e horario';
+            renderCal();
+            document.getElementById('cal-slots-section').classList.add('hidden');
+            document.getElementById('cal-confirmar').disabled = true;
+            openModal('modal-calendario');
+        }
+
+        var _cancelId = null;
+        function confirmarCancelamento(id, servico, data, hora) {
+            _cancelId = id;
+            document.getElementById('cancel-ag-desc').textContent = servico + ' — ' + data + ' às ' + hora;
+            openModal('modal-cancel-ag');
+        }
+        function executarCancelamento() { if (_cancelId) document.getElementById('form-cancel-' + _cancelId).submit(); }
+
+        var _delId = null;
+        function confirmarDeletar(id, nome) {
+            _delId = id;
+            document.getElementById('del-cli-label').textContent = nome;
+            openModal('modal-del-cliente');
+        }
+        function executarDeletar() { if (_delId) document.getElementById('form-del-' + _delId).submit(); }
+
+        function abrirEditarCliente(id, nome) {
+            document.getElementById('edit-cli-id').value = id;
+            document.getElementById('edit-cli-label').textContent = nome;
+            ['edit-cli-nome', 'edit-cli-telefone', 'edit-cli-email'].forEach(function(f) { document.getElementById(f).value = ''; });
+            openModal('modal-editar-cliente');
+        }
+
+        function toggleTel(btn) {
+            var td = btn.closest('td'), masked = td.querySelector('.tel-masked'), real = td.querySelector('.tel-real');
+            var isHidden = real.classList.contains('hidden');
+            masked.classList.toggle('hidden', isHidden);
+            real.classList.toggle('hidden', !isHidden);
+            btn.querySelector('i').className = isHidden ? 'fa-regular fa-eye-slash text-xs' : 'fa-regular fa-eye text-xs';
+            td.querySelector('p').textContent = isHidden ? 'Visivel' : 'Mascarado';
+        }
+
+        function fecharCalendario() {
+            closeModal('modal-calendario');
+            document.getElementById('cal-slots-section').classList.add('hidden');
+            document.getElementById('cal-confirmar').disabled = true;
+        }
+
+        function renderCal() {
+            var y = calData.date.getFullYear(), m = calData.date.getMonth();
+            document.getElementById('cal-mes').textContent = mesesPT[m] + ' ' + y;
+            var grid = document.getElementById('cal-grid');
+            grid.innerHTML = '';
+            var today = new Date(); today.setHours(0, 0, 0, 0);
+            var primeiro = new Date(y, m, 1).getDay(), total = new Date(y, m + 1, 0).getDate();
+            var base = 'rounded-xl text-sm font-medium py-1.5 transition focus:outline-none ';
+            for (var i = 0; i < primeiro; i++) grid.insertAdjacentHTML('beforeend', '<div></div>');
+            for (var d = 1; d <= total; d++) {
+                var dt = new Date(y, m, d), past = dt < today, open = !past && isDiaDisponivel(dt);
+                var sel = calData.selected && dt.toDateString() === calData.selected.toDateString();
+                var cls = past ? base + 'text-zinc-600 cursor-not-allowed'
+                        : open ? base + 'bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/40 cursor-pointer' + (sel ? ' ring-2 ring-emerald-400' : '')
+                               : base + 'bg-rose-500/20 text-rose-400 cursor-not-allowed';
+                grid.insertAdjacentHTML('beforeend',
+                    '<button type="button" class="' + cls + '"'
+                    + (open ? ' onclick="selecionarDia(new Date(' + y + ',' + m + ',' + d + '))"' : ' disabled')
+                    + '>' + d + '</button>');
+            }
+        }
+
+        function selecionarDia(dt) {
+            calData.selected = dt; calData.slotSelecionado = null;
+            renderCal();
+            var info = horario[diasMap[dt.getDay()]], dateStr = formatDate(dt);
+            var abH = parseInt(info.abertura), feH = parseInt(info.fechamento), dur = calData.duracao || 1;
+            var container = document.getElementById('cal-slots-container');
+            container.innerHTML = '';
+            for (var h = abH; h + dur <= feH; h++) {
+                var disp = slotDisponivel(dateStr, h, dur);
+                var horaStr = String(h).padStart(2, '0') + ':00';
+                var cls = disp
+                    ? 'slot-btn px-3 py-1.5 rounded-xl text-xs font-semibold border cursor-pointer transition border-emerald-400/30 bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/30'
+                    : 'px-3 py-1.5 rounded-xl text-xs font-semibold border border-zinc-700 bg-zinc-800/50 text-zinc-600 cursor-not-allowed';
+                container.insertAdjacentHTML('beforeend',
+                    '<button type="button" class="' + cls + '"'
+                    + (disp ? ' data-hora="' + horaStr + '" onclick="selecionarSlot(this)"' : ' disabled')
+                    + '>' + horaStr + ' – ' + String(h + dur).padStart(2, '0') + ':00</button>');
+            }
+            document.getElementById('cal-slots-section').classList.remove('hidden');
+            document.getElementById('cal-confirmar').disabled = true;
+        }
+
+        function selecionarSlot(btn) {
+            document.querySelectorAll('.slot-btn').forEach(function(b) { b.classList.remove('ring-2', 'ring-emerald-400'); });
+            btn.classList.add('ring-2', 'ring-emerald-400');
+            calData.slotSelecionado = btn.dataset.hora;
+            document.getElementById('cal-confirmar').disabled = false;
+        }
+
+        function confirmarAgendamento() {
+            if (!calData.selected || !calData.slotSelecionado) return;
+            var pad = function(n) { return String(n).padStart(2, '0'); };
+            var d = calData.selected;
+            var iso = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + 'T' + calData.slotSelecionado;
+            if (calData.reagId) {
+                var formReag = document.getElementById('form-reag-' + calData.reagId);
+                formReag.querySelector('[name="dataHora"]').value = iso;
+                fecharCalendario();
+                formReag.submit();
+            } else {
+                calData.form.querySelector('[name="dataHora"]').value = iso;
+                calData.form.querySelector('.data-display').textContent =
+                    pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear() + ' as ' + calData.slotSelecionado;
+                fecharCalendario();
+            }
+        }
+    </script>
 </body>
 </html>

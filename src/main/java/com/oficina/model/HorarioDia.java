@@ -4,16 +4,9 @@ public class HorarioDia {
     private boolean aberto;
     private String abertura;
     private String fechamento;
-
-    public HorarioDia() {}
-
     private int vagas = 5;
 
-    public HorarioDia(boolean aberto, String abertura, String fechamento) {
-        this.aberto = aberto;
-        this.abertura = abertura;
-        this.fechamento = fechamento;
-    }
+    public HorarioDia() {}
 
     public HorarioDia(boolean aberto, String abertura, String fechamento, int vagas) {
         this.aberto = aberto;

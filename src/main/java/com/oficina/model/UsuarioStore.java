@@ -58,10 +58,6 @@ public final class UsuarioStore {
         return collection().countDocuments(Filters.eq("email", email)) > 0;
     }
 
-    public static boolean adicionar(Usuario usuario) {
-        return adicionar(usuario, null, null);
-    }
-
     public static boolean adicionar(Usuario usuario, String dataConsentimento, String ipConsentimento) {
         if (usuario == null || isBlank(usuario.getEmail()) || isBlank(usuario.getSenha())) {
             return false;
@@ -102,9 +98,7 @@ public final class UsuarioStore {
                 }
                 col().deleteOne(Filters.eq("_id", oid));
             }
-        } catch (Exception e) {
-            System.out.println("[UsuarioStore.remover] ERRO: " + e.getMessage());
-        }
+        } catch (Exception ignored) {}
     }
 
     public static void atualizar(String id, String nome, String telefone, String email) {
@@ -113,20 +107,13 @@ public final class UsuarioStore {
         if (!isBlank(nome))     campos.add(Updates.set("nome", nome.trim()));
         if (!isBlank(telefone)) campos.add(Updates.set("telefone", telefone.trim()));
         if (!isBlank(email))    campos.add(Updates.set("email", email.trim()));
-        if (campos.isEmpty()) {
-            System.out.println("[UsuarioStore.atualizar] nenhum campo preenchido, ignorando");
-            return;
-        }
+        if (campos.isEmpty()) return;
         try {
-            var result = col().updateOne(
+            col().updateOne(
                 Filters.eq("_id", new ObjectId(id)),
                 Updates.combine(campos)
             );
-            System.out.println("[UsuarioStore.atualizar] id=" + id + " matched=" + result.getMatchedCount() + " modified=" + result.getModifiedCount());
-        } catch (Exception e) {
-            System.out.println("[UsuarioStore.atualizar] ERRO: " + e.getMessage());
-            e.printStackTrace();
-        }
+        } catch (Exception ignored) {}
     }
 
     public static List<Cliente> listarClientes() {

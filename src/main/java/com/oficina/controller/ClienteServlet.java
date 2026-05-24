@@ -32,24 +32,16 @@ public class ClienteServlet extends HttpServlet {
             String nome     = request.getParameter("nome");
             String telefone = request.getParameter("telefone");
             String email    = request.getParameter("email");
-            System.out.println("[ClienteServlet PUT] id=" + id + " nome=" + nome + " telefone=" + telefone + " email=" + email);
             UsuarioStore.atualizar(id, nome, telefone, email);
         } else {
             String nome = request.getParameter("nome");
             String cpf = request.getParameter("cpf");
             String telefone = request.getParameter("telefone");
             String email = request.getParameter("email");
-            System.out.println("[ClienteServlet] nome=" + nome + " cpf=" + cpf + " telefone=" + telefone + " email=" + email);
             if (nome != null && !nome.isBlank()) {
                 try {
                     ClienteStore.adicionar(new Cliente(null, nome, cpf, telefone, email));
-                    System.out.println("[ClienteServlet] cliente salvo com sucesso");
-                } catch (Exception e) {
-                    System.out.println("[ClienteServlet] ERRO ao salvar: " + e.getMessage());
-                    e.printStackTrace();
-                }
-            } else {
-                System.out.println("[ClienteServlet] nome vazio, nao salvou");
+                } catch (Exception ignored) {}
             }
         }
 
