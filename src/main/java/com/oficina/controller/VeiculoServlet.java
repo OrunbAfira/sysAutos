@@ -11,6 +11,10 @@ import java.io.IOException;
 import com.oficina.model.Veiculo;
 import com.oficina.model.VeiculoStore;
 
+/**
+ * Cadastro e remoção de veículos via POST com simulação de método HTTP pelo parâmetro "_method".
+ * Veículos são vinculados ao e-mail do usuário autenticado na sessão.
+ */
 public class VeiculoServlet extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)

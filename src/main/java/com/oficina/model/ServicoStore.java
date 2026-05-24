@@ -10,6 +10,9 @@ import com.oficina.db.MongoProvider;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Camada de acesso a dados para a coleção "servicos" no MongoDB.
+ */
 public final class ServicoStore {
     private ServicoStore() {}
 
@@ -17,6 +20,7 @@ public final class ServicoStore {
         return MongoProvider.database().getCollection("servicos");
     }
 
+    /** Retorna todos os serviços cadastrados. */
     public static List<Servico> listar() {
         List<Servico> lista = new ArrayList<>();
         for (Document doc : collection().find()) {
@@ -25,6 +29,7 @@ public final class ServicoStore {
         return lista;
     }
 
+    /** Persiste um novo serviço. O campo {@code id} é ignorado; o MongoDB gera o _id. */
     public static void adicionar(Servico servico) {
         Document doc = new Document("nome", servico.getNome())
                 .append("descricao", servico.getDescricao())
@@ -33,6 +38,7 @@ public final class ServicoStore {
         collection().insertOne(doc);
     }
 
+    /** Remove o serviço pelo id (hex string do ObjectId). */
     public static void remover(String id) {
         collection().deleteOne(Filters.eq("_id", new ObjectId(id)));
     }

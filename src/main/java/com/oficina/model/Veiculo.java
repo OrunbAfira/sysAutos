@@ -1,5 +1,9 @@
 package com.oficina.model;
 
+/**
+ * Representa um veículo vinculado a um cliente (identificado por e-mail).
+ * A placa é normalizada para maiúsculas e caracteres alfanuméricos no setter.
+ */
 public class Veiculo {
     private String id;
     private String emailCliente;

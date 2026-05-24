@@ -9,6 +9,12 @@ import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
 import com.oficina.model.UsuarioStore;
 
+/**
+ * Gerencia autenticação de usuários.
+ * Implementa proteção contra força bruta: após {@code MAX_TENTATIVAS} falhas consecutivas,
+ * a sessão é bloqueada por {@code BLOQUEIO_MS} milissegundos.
+ * Após login bem-sucedido, invalida a sessão antiga para prevenir session fixation.
+ */
 public class LoginServlet extends HttpServlet {
 
     private static final int  MAX_TENTATIVAS = 5;

@@ -15,6 +15,12 @@ import com.oficina.model.HorarioDia;
 import com.oficina.model.HorarioStore;
 import com.oficina.model.VagaStore;
 
+/**
+ * Processa operações de agendamento via POST com simulação de método HTTP pelo parâmetro "_method".
+ * CANCEL: cancela o agendamento e libera as vagas nos slots correspondentes.
+ * REAGENDAR: troca data/hora liberando slots antigos e reservando os novos (com rollback em caso de falha).
+ * (sem _method): cria um novo agendamento após verificar disponibilidade de vagas.
+ */
 public class AgendamentoServlet extends HttpServlet {
 
     @Override

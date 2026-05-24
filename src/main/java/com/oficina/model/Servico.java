@@ -1,5 +1,9 @@
 package com.oficina.model;
 
+/**
+ * Representa um tipo de serviço oferecido pela oficina (ex.: troca de óleo, alinhamento).
+ * A duração padrão é 1 hora quando não especificada.
+ */
 public class Servico {
     private String id;
     private String nome;

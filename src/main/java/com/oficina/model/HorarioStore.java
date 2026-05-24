@@ -10,6 +10,11 @@ import com.oficina.db.MongoProvider;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+/**
+ * Camada de acesso a dados para o horário de funcionamento da oficina.
+ * Persiste um único documento com id "horario_funcionamento" na coleção "horario".
+ * Quando não há configuração salva, retorna os padrões: seg-sex 08:00–18:00, sáb-dom fechados.
+ */
 public final class HorarioStore {
 
     public static final String[] DIAS = {
@@ -27,6 +32,10 @@ public final class HorarioStore {
         return MongoProvider.database().getCollection("horario");
     }
 
+    /**
+     * Carrega o horário do banco. Dias não configurados recebem o padrão
+     * (aberto seg-sex, fechado sáb-dom, 08:00–18:00, 5 vagas).
+     */
     public static Map<String, HorarioDia> carregar() {
         Document doc = collection().find(Filters.eq("_id", "horario_funcionamento")).first();
         Map<String, HorarioDia> mapa = new LinkedHashMap<>();
@@ -48,6 +57,7 @@ public final class HorarioStore {
         return mapa;
     }
 
+    /** Persiste o horário completo (upsert). Substitui o documento anterior integralmente. */
     public static void salvar(Map<String, HorarioDia> horario) {
         Document doc = new Document("_id", "horario_funcionamento");
         for (Map.Entry<String, HorarioDia> e : horario.entrySet()) {

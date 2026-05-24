@@ -1,5 +1,10 @@
 package com.oficina.model;
 
+/**
+ * Representa o horário de funcionamento de um dia da semana.
+ * Os horários de abertura e fechamento seguem o formato HH:MM.
+ * O padrão é 5 vagas por slot de 1 hora.
+ */
 public class HorarioDia {
     private boolean aberto;
     private String abertura;

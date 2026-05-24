@@ -4,14 +4,28 @@ import com.mongodb.client.MongoClient;
 import com.mongodb.client.MongoClients;
 import com.mongodb.client.MongoDatabase;
 
+/**
+ * Provedor singleton de conexão com o MongoDB.
+ * A conexão é inicializada na primeira chamada via double-checked locking
+ * e reutilizada em todas as chamadas seguintes.
+ * Requer as variáveis de ambiente (ou propriedades JVM) MONGODB_URI e MONGODB_DB.
+ */
 public final class MongoProvider {
     private static volatile MongoClient client;
     // Armazenamos o nome do banco para não precisar ler do sistema toda vez
-    private static String databaseName; 
+    private static String databaseName;
 
     private MongoProvider() {
     }
 
+    /**
+     * Retorna a instância de {@link MongoDatabase} configurada.
+     * Na primeira chamada, lê MONGODB_URI e MONGODB_DB do ambiente e cria o cliente.
+     * Chamadas subsequentes retornam o banco diretamente, sem acesso ao ambiente.
+     *
+     * @return banco MongoDB pronto para uso
+     * @throws IllegalStateException se MONGODB_URI não estiver configurada
+     */
     public static MongoDatabase database() {
         MongoClient mongoClient = client;
         

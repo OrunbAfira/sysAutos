@@ -14,6 +14,12 @@ import com.oficina.model.VagaStore;
 import com.oficina.model.AgendamentoStore;
 import com.oficina.model.VeiculoStore;
 
+/**
+ * Carrega e expõe todos os dados necessários para a view principal (dashboard.jsp).
+ * Para GESTOR: lista de clientes, veículos agrupados por cliente, agenda diária/semanal e logs.
+ * Para CLIENTE: seus próprios veículos e agendamentos.
+ * Suporta paginação da lista de agendamentos via parâmetro "agPage".
+ */
 public class DashboardServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
@@ -137,7 +143,7 @@ public class DashboardServlet extends HttpServlet {
             }
             request.setAttribute("agendaTodayUrl", ctx + "/dashboard?agendaView=" + agendaView);
         }
-        request.getRequestDispatcher("/dashboard.jsp").forward(request, response);
+        request.getRequestDispatcher("/WEB-INF/views/dashboard.jsp").forward(request, response);
     }
 
     private static String coalesce(String a, String b) { return (a != null && !a.isBlank()) ? a : b; }

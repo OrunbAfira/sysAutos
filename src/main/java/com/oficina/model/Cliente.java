@@ -1,5 +1,9 @@
 package com.oficina.model;
 
+/**
+ * Representa um cliente da oficina.
+ * Contém dados pessoais e métodos de formatação/mascaramento para exibição segura na UI.
+ */
 public class Cliente {
     private String id;
     private String nome;

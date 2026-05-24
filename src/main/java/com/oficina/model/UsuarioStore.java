@@ -14,6 +14,11 @@ import com.oficina.db.MongoProvider;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Camada de acesso a dados para a coleção "usuarios" no MongoDB.
+ * Gerencia autenticação (BCrypt), cadastro com consentimento LGPD,
+ * e exclusão com arquivamento do registro de consentimento.
+ */
 public final class UsuarioStore {
     private UsuarioStore() {
     }
@@ -31,6 +36,12 @@ public final class UsuarioStore {
         return col;
     }
 
+    /**
+     * Valida credenciais do usuário.
+     * Suporta senhas legadas em plain-text: na primeira validação bem-sucedida migra para BCrypt hash.
+     *
+     * @return true se as credenciais são válidas
+     */
     public static boolean validar(String email, String senha) {
         if (isBlank(email) || isBlank(senha)) return false;
         Document doc = collection().find(Filters.eq("email", email)).first();
@@ -51,6 +62,7 @@ public final class UsuarioStore {
         }
     }
 
+    /** Verifica se já existe um usuário cadastrado com o e-mail informado. */
     public static boolean existeEmail(String email) {
         if (isBlank(email)) {
             return false;
@@ -58,6 +70,13 @@ public final class UsuarioStore {
         return collection().countDocuments(Filters.eq("email", email)) > 0;
     }
 
+    /**
+     * Cadastra um novo usuário com hash BCrypt da senha e registro de consentimento LGPD.
+     *
+     * @param dataConsentimento data/hora ISO-8601 da aceitação (usa Instant.now() se null)
+     * @param ipConsentimento   IP do cliente no momento do cadastro
+     * @return true se o cadastro foi realizado; false se e-mail já existir ou dados inválidos
+     */
     public static boolean adicionar(Usuario usuario, String dataConsentimento, String ipConsentimento) {
         if (usuario == null || isBlank(usuario.getEmail()) || isBlank(usuario.getSenha())) {
             return false;
@@ -80,6 +99,10 @@ public final class UsuarioStore {
         return true;
     }
 
+    /**
+     * Remove o usuário e arquiva seu registro de consentimento em "consentimentos_arquivados"
+     * para conformidade com LGPD art. 7.
+     */
     public static void remover(String id) {
         if (isBlank(id)) return;
         try {
@@ -101,6 +124,7 @@ public final class UsuarioStore {
         } catch (Exception ignored) {}
     }
 
+    /** Atualiza os campos não-nulos/não-brancos do usuário. Campos omitidos não são alterados. */
     public static void atualizar(String id, String nome, String telefone, String email) {
         if (isBlank(id)) return;
         List<org.bson.conversions.Bson> campos = new ArrayList<>();
@@ -116,6 +140,7 @@ public final class UsuarioStore {
         } catch (Exception ignored) {}
     }
 
+    /** Retorna todos os usuários exceto o administrador, mapeados como {@link Cliente}. */
     public static List<Cliente> listarClientes() {
         List<Cliente> lista = new ArrayList<>();
         for (Document doc : collection().find(Filters.ne("email", "admin@oficina.com"))) {

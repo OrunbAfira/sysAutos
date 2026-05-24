@@ -1,5 +1,9 @@
 package com.oficina.model;
 
+/**
+ * Representa um usuário do sistema com credenciais de acesso.
+ * A senha é armazenada em texto puro neste objeto; o hash BCrypt é responsabilidade de {@link UsuarioStore}.
+ */
 public class Usuario {
     private String senha;
     private String nome;

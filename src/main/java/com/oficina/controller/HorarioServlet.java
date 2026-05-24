@@ -13,6 +13,10 @@ import java.util.Map;
 import com.oficina.model.HorarioDia;
 import com.oficina.model.HorarioStore;
 
+/**
+ * Salva a configuração de horário de funcionamento da oficina (dias/horários/vagas por dia).
+ * Parâmetros de formulário: "aberto_{dia}", "abertura_{dia}", "fechamento_{dia}", "vagas_{dia}".
+ */
 public class HorarioServlet extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {

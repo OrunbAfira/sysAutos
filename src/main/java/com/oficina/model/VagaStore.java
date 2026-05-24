@@ -15,6 +15,11 @@ import java.util.List;
 import java.util.Map;
 import java.time.LocalDate;
 
+/**
+ * Gerencia a disponibilidade de vagas por slot de hora na coleção "vagas".
+ * Cada slot tem chave "YYYY-MM-DD_HH" e armazena vagasTotal e vagasDisponiveis.
+ * A reserva é atômica via findAndModify; o rollback é feito manualmente em caso de falha.
+ */
 public final class VagaStore {
     private VagaStore() {}
 
@@ -135,6 +140,7 @@ public final class VagaStore {
         return disponivel;
     }
 
+    /** Serializa o mapa de disponibilidade em JSON para uso no front-end. */
     public static String toJson(Map<String, Integer> mapa) {
         StringBuilder sb = new StringBuilder("{");
         boolean first = true;

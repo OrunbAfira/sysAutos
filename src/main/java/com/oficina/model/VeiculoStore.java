@@ -9,6 +9,9 @@ import com.oficina.db.MongoProvider;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Camada de acesso a dados para a coleção "veiculos" no MongoDB.
+ */
 public final class VeiculoStore {
     private VeiculoStore() {}
 
@@ -16,6 +19,7 @@ public final class VeiculoStore {
         return MongoProvider.database().getCollection("veiculos");
     }
 
+    /** Persiste um novo veículo. */
     public static void adicionar(Veiculo v) {
         collection().insertOne(new Document()
             .append("emailCliente", v.getEmailCliente())
@@ -26,11 +30,13 @@ public final class VeiculoStore {
             .append("cor",    v.getCor()));
     }
 
+    /** Remove o veículo pelo id (hex string do ObjectId). Silencia erros de id inválido. */
     public static void remover(String id) {
         try { collection().deleteOne(Filters.eq("_id", new ObjectId(id))); }
         catch (Exception ignored) {}
     }
 
+    /** Retorna todos os veículos cadastrados (usado pela visão do gestor). */
     public static List<Veiculo> listarTodos() {
         List<Veiculo> lista = new ArrayList<>();
         for (Document doc : collection().find()) {
@@ -39,6 +45,7 @@ public final class VeiculoStore {
         return lista;
     }
 
+    /** Retorna os veículos do cliente identificado pelo e-mail. */
     public static List<Veiculo> listarPorEmail(String email) {
         List<Veiculo> lista = new ArrayList<>();
         for (Document doc : collection().find(Filters.eq("emailCliente", email))) {

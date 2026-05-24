@@ -10,6 +10,12 @@ import jakarta.servlet.http.HttpSession;
 
 import java.io.IOException;
 
+/**
+ * Gerencia o cadastro de novos usuários.
+ * Valida campos obrigatórios, formato de e-mail, CPF, política de senha
+ * (mínimo 8 chars, 1 maiúscula, 1 número, 1 especial) e aceite da Política de Privacidade.
+ * Registra o consentimento LGPD com data/hora e IP do cliente.
+ */
 public class RegisterServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {

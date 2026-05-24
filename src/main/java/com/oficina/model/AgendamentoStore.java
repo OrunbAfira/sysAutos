@@ -11,6 +11,10 @@ import com.oficina.db.MongoProvider;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Camada de acesso a dados para a coleção "agendamentos" no MongoDB.
+ * Resultados são ordenados por data e hora crescentes.
+ */
 public final class AgendamentoStore {
     private AgendamentoStore() {}
 
@@ -18,6 +22,7 @@ public final class AgendamentoStore {
         return MongoProvider.database().getCollection("agendamentos");
     }
 
+    /** Persiste um novo agendamento. */
     public static void registrar(Agendamento a) {
         collection().insertOne(new Document()
             .append("emailCliente",     a.getEmailCliente())
@@ -31,6 +36,7 @@ public final class AgendamentoStore {
             .append("status",           a.getStatus()));
     }
 
+    /** Retorna os agendamentos não-cancelados do cliente, em ordem cronológica. */
     public static List<Agendamento> listarPorEmail(String email) {
         List<Agendamento> lista = new ArrayList<>();
         for (Document doc : collection()
@@ -44,6 +50,7 @@ public final class AgendamentoStore {
         return lista;
     }
 
+    /** Retorna todos os agendamentos (todos os status), em ordem cronológica. */
     public static List<Agendamento> listarTodos() {
         List<Agendamento> lista = new ArrayList<>();
         for (Document doc : collection().find().sort(Sorts.ascending("data", "hora"))) {
@@ -52,11 +59,13 @@ public final class AgendamentoStore {
         return lista;
     }
 
+    /** Busca um agendamento pelo id. Retorna null se não encontrado. */
     public static Agendamento buscarPorId(String id) {
         Document doc = collection().find(Filters.eq("_id", new ObjectId(id))).first();
         return doc != null ? fromDoc(doc) : null;
     }
 
+    /** Marca o agendamento como "CANCELADO". As vagas devem ser liberadas antes via {@link VagaStore}. */
     public static void cancelar(String id) {
         collection().updateOne(
             Filters.eq("_id", new ObjectId(id)),
@@ -64,6 +73,7 @@ public final class AgendamentoStore {
         );
     }
 
+    /** Atualiza data/hora e restaura o status para "CONFIRMADO". A troca de vagas deve ser feita antes via {@link VagaStore}. */
     public static void reagendar(String id, String novaData, String novaHora) {
         collection().updateOne(
             Filters.eq("_id", new ObjectId(id)),

@@ -10,6 +10,10 @@ import java.io.IOException;
 import com.oficina.model.Servico;
 import com.oficina.model.ServicoStore;
 
+/**
+ * Cadastro e remoção de serviços via POST com simulação de método HTTP pelo parâmetro "_method".
+ * O preço aceita vírgula como separador decimal (formato BR).
+ */
 public class ServicoServlet extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {

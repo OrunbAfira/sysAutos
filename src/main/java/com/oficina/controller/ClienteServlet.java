@@ -11,6 +11,12 @@ import com.oficina.model.Cliente;
 import com.oficina.model.ClienteStore;
 import com.oficina.model.UsuarioStore;
 
+/**
+ * CRUD de clientes via POST com simulação de método HTTP pelo parâmetro "_method".
+ * DELETE: remove o usuário via {@link UsuarioStore}.
+ * PUT: atualiza nome/telefone/e-mail via {@link UsuarioStore}.
+ * (sem _method): adiciona um cliente direto via {@link ClienteStore}.
+ */
 public class ClienteServlet extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {

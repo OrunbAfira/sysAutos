@@ -1,5 +1,11 @@
 package com.oficina.model;
 
+/**
+ * Representa um agendamento de serviço na oficina.
+ * Status possíveis: "CONFIRMADO" (padrão ao criar) ou "CANCELADO".
+ * Datas no formato YYYY-MM-DD e horas no formato HH:MM.
+ * A duração mínima é 1 hora (garantida pelo setter e construtor).
+ */
 public class Agendamento {
     private String id;
     private String emailCliente;
